@@ -35,8 +35,8 @@ inline constexpr auto MechanismGearset = pros::MotorGearset::green;
 
 // 沿用去年“一纵一横 Rotation 追踪轮 + IMU”的结构。
 inline constexpr float trackingWheelDiameter = 2; // 英寸
-inline constexpr float verticalOffset = 1;        // 英寸，带正负号
-inline constexpr float horizontalOffset = 0;      // 英寸，带正负号
+inline constexpr float verticalOffset = -3.06;        // 英寸，带正负号 -2.45
+inline constexpr float horizontalOffset = -0.66;      // 英寸，带正负号 0
 
 inline constexpr float trackWidth = 13;         // 左右驱动轮中心间距，英寸
 inline constexpr float driveWheelDiameter = 2.5; // 英寸；采用对应轮型的实际直径

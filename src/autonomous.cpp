@@ -2,15 +2,19 @@
 #include "robot.hpp"
 #include "routines.hpp"
 #include "field_coordinates.hpp"
+#include <cmath>
 
-const int FLIPTIME = 700; //ms
+// 机器人定位参考点距抓取目标多近时开始收夹子；单位英寸，按实测调整。
+constexpr float clampTriggerDistance = 6.0f;
+
+const int FLIPTIME = 580; //ms
 const int LIFTUPSPEED = 127;
 const int LIFTDOWNSPEED = -127;
 
 const int INTAKEINSPEED = 127;
 const int INTAKEOUTSPEED = -20;
 
-const float MARGIN = 7.5f;
+const float MARGIN = 7.9f;
 
 char StartPoint = 'R'; // L --left / R --right / U --up / B --bottom
 
@@ -64,7 +68,7 @@ void score(int T){
     LiftMotorRight.move(LIFTDOWNSPEED);
     pros::delay(500);
 
-    //move(-80,0,120);
+    move(-127,0,200);
 
     stopMechanism();
 }
@@ -236,35 +240,85 @@ void CoordinateBased(){
     move(100,0,50);
     liftUp(30);
 
-    pros::delay(100);
+    pros::delay(50);
     
     IntakeMotorLeft.move(INTAKEINSPEED);
     IntakeMotorRight.move(INTAKEINSPEED);
-    pros::delay(100);
+    pros::delay(50);
     stopMechanism();
 
     toggleFlip();
     pros::delay(50);
 
     chassis.moveToPoint(117.3,70.2,1000,{},false);
-    pros::delay(100);
+    pros::delay(50);
 
-    chassis.turnToHeading(0, 2000, {}, false);
-    pros::delay(100);
+    chassis.turnToHeading(0, 2000, {.maxSpeed = 90}, false);
+    pros::delay(50);
 
     liftUp(100);
-    pros::delay(100);
+    pros::delay(50);
+
+    chassis.setPose(117.3,70.2,0);
 
     chassis.moveToPoint(blueGoalRight.x,blueGoalRight.y - MARGIN,1000,{},false);
+    pros::delay(50);
+
+    score(0);
+    pros::delay(50);
+
+    chassis.moveToPoint(117.3,70.2,1000,{.forwards=false},false);
+    pros::delay(50);
+
+    LiftMotorLeft.move(LIFTDOWNSPEED);
+    LiftMotorRight.move(LIFTDOWNSPEED);
+    IntakeMotorLeft.move(INTAKEINSPEED);
+    IntakeMotorRight.move(INTAKEINSPEED);
+    ClampMotor.move(-127);
+
+    // true：底盘在后台移动，下面的代码可以同时检查坐标、控制夹子。
+    chassis.moveToPose(YYRightTopCenter.x,YYRightTopCenter.y,-45,2000,{},true);
+    bool clampClosed = false;
+    while (chassis.isInMotion()) {
+        const auto pose = chassis.getPose();
+        const float distanceToPickup = std::hypot(
+            YYRightTopCenter.x - pose.x, YYRightTopCenter.y - pose.y);
+        if (!clampClosed && distanceToPickup <= clampTriggerDistance) {
+            ClampMotor.move(127);
+            clampClosed = true; // 已发送收夹指令，不代表夹子已经合拢。
+        }
+        pros::delay(10); 
+    }
+    std::cout<<clampClosed<<std::endl;
+    ClampMotor.move(127);
+    // 夹子已在接近目标时启动，继续保留原来的合拢等待。
+    pros::delay(500);
+
+    liftUp(300);
     pros::delay(100);
 
+    //chassis.moveToPose(blueGoalRight.x - MARGIN,blueGoalRight.y,90,1000,{},false);
+    //chassis.setPose(YYRightTopCenter.x,YYRightTopCenter.y,-45);
+    chassis.turnToHeading(90, 2000, {.maxSpeed = 90}, false);
+    pros::delay(100);
+
+    chassis.moveToPoint(blueGoalRight.x - MARGIN,blueGoalRight.y,1000,{},false);
+
     score(100);
+    pros::delay(100);
 }
 
 void PIDTest(){
     chassis.setPose(0, 0, 0);
     //chassis.turnToHeading(90, 3000, {.maxSpeed = 127}, false);
-    chassis.moveToPoint(0, 24, 4000, {.maxSpeed = 127}, false);
+    //chassis.moveToPoint(0, 24, 4000, {.maxSpeed = 127}, false);
+
+    for(int i=0;i<4;i++){
+        chassis.turnToHeading(90 + i * 90, 3000, {.maxSpeed = 127}, false);
+        pros::delay(2000);
+    }
+    
+
 }
 void runAutonomous(){
     pros::lcd::set_text(1, "Autonomous: no routine selected");
@@ -276,4 +330,5 @@ void runAutonomous(){
     // chassis.turnToHeading(90, 1500, {}, false);
 
     CoordinateBased();
+    //PIDTest();
 }

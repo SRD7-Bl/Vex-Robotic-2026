@@ -37,7 +37,7 @@ lemlib::Drivetrain drivetrain(&leftMotors, &rightMotors, trackWidth,
 // 参数顺序：kP, kI, kD, antiWindup, 小误差范围/时间, 大误差范围/时间, slew。
 // 直线误差用英寸，角度误差用度，时间用毫秒。
 lemlib::ControllerSettings linearController(10, 0, 25, 3, 1, 100, 3, 500, 20);
-lemlib::ControllerSettings angularController(7, 0, 50, 3, 1, 100, 3, 500, 0);
+lemlib::ControllerSettings angularController(2, 0, 10, 3, 1, 100, 3, 500, 0);
 lemlib::OdomSensors sensors(&vertical, nullptr, &horizontal, nullptr, &imu);
 
 /*
@@ -60,6 +60,10 @@ Angular
 7,0,30
 7,0,40
 7,0,50
+3,0,20
+
+2,0,0
+2,0,10
 
 
 */
@@ -69,8 +73,6 @@ lemlib::ExpoDriveCurve throttleCurve(3, 10, 1.019);
 lemlib::ExpoDriveCurve steerCurve(3, 10, 1.019);
 lemlib::Chassis chassis(drivetrain, linearController, angularController,
                         sensors, &throttleCurve, &steerCurve);
-
-
 
 void stopRobot() {
     chassis.cancelAllMotions();
