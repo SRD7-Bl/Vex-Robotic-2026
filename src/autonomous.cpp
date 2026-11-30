@@ -292,17 +292,50 @@ void CoordinateBased(){
     std::cout<<clampClosed<<std::endl;
     ClampMotor.move(127);
     // 夹子已在接近目标时启动，继续保留原来的合拢等待。
-    pros::delay(500);
+    pros::delay(400);
 
-    liftUp(300);
+    liftUp(200);
     pros::delay(100);
-
-    //chassis.moveToPose(blueGoalRight.x - MARGIN,blueGoalRight.y,90,1000,{},false);
-    //chassis.setPose(YYRightTopCenter.x,YYRightTopCenter.y,-45);
     chassis.turnToHeading(90, 2000, {.maxSpeed = 90}, false);
     pros::delay(100);
 
     chassis.moveToPoint(blueGoalRight.x - MARGIN,blueGoalRight.y,1000,{},false);
+
+    score(100);
+    pros::delay(50);
+
+    chassis.moveToPose(YYRightTopCenter.x,YYRightTopCenter.y,90,500,{},false);
+    pros::delay(50);
+
+    LiftMotorLeft.move(LIFTDOWNSPEED);
+    LiftMotorRight.move(LIFTDOWNSPEED);
+    IntakeMotorLeft.move(INTAKEINSPEED);
+    IntakeMotorRight.move(INTAKEINSPEED);
+    ClampMotor.move(-127);
+    pros::delay(100);
+
+    chassis.moveToPose(YYRightTop.x,YYRightTop.y,45,2000,{},true);
+    clampClosed = false;
+    while (chassis.isInMotion()) {
+        const auto pose = chassis.getPose();
+        const float distanceToPickup = std::hypot(
+            YYRightTopCenter.x - pose.x, YYRightTopCenter.y - pose.y);
+        if (!clampClosed && distanceToPickup <= clampTriggerDistance) {
+            ClampMotor.move(127);
+            clampClosed = true; // 已发送收夹指令，不代表夹子已经合拢。
+        }
+        pros::delay(10); 
+    }
+    std::cout<<clampClosed<<std::endl;
+    ClampMotor.move(127);
+    pros::delay(400);
+
+    liftUp(300);
+    pros::delay(100);
+    chassis.turnToHeading(180, 2000, {.maxSpeed = 90}, false);
+    pros::delay(100);
+
+    chassis.moveToPoint(blueGoalRight.x,blueGoalRight.y + MARGIN,1000,{},false);
 
     score(100);
     pros::delay(100);
