@@ -64,8 +64,6 @@ Angular
 
 2,0,0
 2,0,10
-
-
 */
 
 // 参数顺序：摇杆死区、最小输出、指数增益；沿用去年参考值。
@@ -97,6 +95,11 @@ void initializeRobot() {
     stopRobot();
     chassis.calibrate();
 
+    LiftMotorLeft.set_encoder_units(pros::E_MOTOR_ENCODER_DEGREES);
+    LiftMotorLeft.tare_position();
+    LiftMotorRight.set_encoder_units(pros::E_MOTOR_ENCODER_DEGREES);
+    LiftMotorRight.tare_position();
+
     //LiftMotorLeft.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     //LiftMotorRight.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     //IntakeMotorLeft.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
@@ -111,6 +114,7 @@ void initializeRobot() {
             pros::lcd::print(2, "X: %.2f", pose.x);
             pros::lcd::print(3, "Y: %.2f", pose.y);
             pros::lcd::print(4, "Heading: %.2f", pose.theta);
+            pros::lcd::print(5, "Lift L: %.1f", LiftMotorLeft.get_position());
 
             // 后台任务在阻塞式 moveToPoint(..., false) 期间也会运行。
             // 每 100 ms 只写一行，X / Y / Heading 各每 300 ms 刷新一次。
