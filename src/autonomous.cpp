@@ -15,7 +15,7 @@ const int LIFTDOWNSPEED = -107;
 const int INTAKEINSPEED = 127;
 const int INTAKEOUTSPEED = -20;
 
-const float MARGIN = 8.0f;
+const float MARGIN = 8.5f;
 
 char StartPoint = 'R'; // L --left / R --right / U --up / B --bottom
 
@@ -273,17 +273,17 @@ void CoordinateBased(){
     pros::delay(50);
 
     chassis.moveToPoint(117.3,70.2,1500,{},false);
-    pros::delay(150);
+    pros::delay(50);
 
     chassis.turnToHeading(0, 2000, {.maxSpeed = 90}, false);
     //pros::delay(50);
 
     liftUp(100);
-    pros::delay(150);
+    pros::delay(50);
 
     //chassis.setPose(117.3,70.2,0);
-
-    chassis.moveToPoint(blueGoalRight.x,blueGoalRight.y - MARGIN,1000,{},false);
+    auto pose = chassis.getPose();
+    chassis.moveToPoint(pose.x,blueGoalRight.y - MARGIN,1000,{},false);
     pros::delay(50);
 
     score(0);
@@ -314,7 +314,7 @@ void CoordinateBased(){
     std::cout<<clampClosed<<std::endl;
     ClampMotor.move(127);
     // 夹子已在接近目标时启动，继续保留原来的合拢等待。
-    pros::delay(250);
+    pros::delay(50);
 
     //liftUp(200);
     liftUp_encoder(LIFT_LOW,150);
@@ -323,12 +323,12 @@ void CoordinateBased(){
     //chassis.setPose(YYRightTopCenter.x,YYRightTopCenter.y,90);
     pros::delay(50);
 
-    chassis.moveToPoint(blueGoalRight.x - MARGIN,blueGoalRight.y,1000,{},false);
+    chassis.moveToPoint(blueGoalRight.x - MARGIN - 1.0,blueGoalRight.y,1000,{},false);
 
     score(100);
     pros::delay(50);
 
-    chassis.moveToPoint(YYRightTopCenter.x,YYRightTopCenter.y,1500,{.forwards=false},false);
+    chassis.moveToPoint(YYRightTopCenter.x - 5.0,YYRightTopCenter.y,1500,{.forwards=false},false);
     pros::delay(50);
 
     ClampMotor.move(-127);
@@ -336,12 +336,12 @@ void CoordinateBased(){
     LiftMotorRight.move(LIFTDOWNSPEED);
     IntakeMotorLeft.move(INTAKEINSPEED);
     IntakeMotorRight.move(INTAKEINSPEED);
-    pros::delay(200);
+    pros::delay(50);
 
-    chassis.moveToPose(YYRightTop.x,YYRightTop.y,45,2000,{},true);
-    //chassis.turnToHeading(45,2000,{.maxSpeed = 90}, false);
-    //pros::delay(100);
-    //chassis.moveToPoint(YYRightTop.x,YYRightTop.y,2000,{},true);
+    //chassis.moveToPose(YYRightTop.x,YYRightTop.y,45,2000,{},true);
+    chassis.turnToHeading(45,2000,{.maxSpeed = 90}, false);
+    pros::delay(50);
+    chassis.moveToPoint(YYRightTop.x,YYRightTop.y,2000,{},true);
     clampClosed = false;    
     while (chassis.isInMotion()) {
         const auto pose = chassis.getPose();
@@ -355,17 +355,17 @@ void CoordinateBased(){
     }
     std::cout<<clampClosed<<std::endl;
     ClampMotor.move(127);
-    pros::delay(250);
+    pros::delay(100);
 
     liftUp_encoder(LIFT_MID,150);
-    pros::delay(100);
+    pros::delay(50);
     chassis.turnToHeading(180, 2000, {.maxSpeed = 90}, false);
-    pros::delay(100);
+    pros::delay(50);
 
-    chassis.moveToPoint(blueGoalRight.x,blueGoalRight.y + MARGIN,1000,{},false);
+    chassis.moveToPoint(blueGoalRight.x,blueGoalRight.y + MARGIN + 3.5,1000,{},false);
 
     score(100);
-    pros::delay(100);
+    pros::delay(50);
 }
 
 void PIDTest(){
